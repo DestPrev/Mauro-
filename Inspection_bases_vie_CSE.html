@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Inspection Bases Vie — CSE / CSSCT · Destination Prévention</title>
+<script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
+<style>
+  :root{
+    --teal:#1C5060; --orange:#F5821F; --lightblue:#E8EFF1; --legend:#F7F8F9;
+    --grey:#6B7280; --dark:#2B2B2B; --amber:#FBE9D5; --ambertx:#9A4A00; --tealsoft:#DCE7EA;
+    --green:#1E8E5A; --red:#C0392B; --yellow:#C9961A;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Segoe UI',Calibri,Arial,sans-serif;color:var(--dark);background:#EEF2F4;line-height:1.45}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 16px 80px}
+  header.app{background:var(--teal);color:#fff;padding:14px 16px;display:flex;align-items:center;gap:12px}
+  header.app .logo{font-weight:700;font-size:18px;letter-spacing:.3px}
+  header.app .tag{font-size:12px;opacity:.85}
+  h1{font-size:22px;margin:24px 0 6px}
+  .sub{color:var(--grey);margin:0 0 22px;font-size:14px}
+  .card{background:#fff;border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,.08);padding:22px;margin-bottom:18px}
+  .choices{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:720px){.choices{grid-template-columns:1fr}}
+  .choice{border:2px solid #dfe6e9;border-radius:12px;padding:18px;cursor:pointer;transition:.15s;background:#fff}
+  .choice:hover{border-color:var(--orange)}
+  .choice.sel{border-color:var(--orange);box-shadow:0 0 0 3px rgba(245,130,31,.18)}
+  .choice .badge{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:20px;margin-bottom:8px}
+  .choice.court .badge{background:var(--amber);color:var(--ambertx)}
+  .choice.long .badge{background:var(--tealsoft);color:var(--teal)}
+  .choice h3{margin:4px 0 8px;color:var(--teal);font-size:17px}
+  .choice p{margin:0;font-size:13px;color:#555}
+  label.fld{display:block;font-size:13px;font-weight:600;color:var(--teal);margin:14px 0 5px}
+  input[type=text],input[type=date],textarea{width:100%;padding:10px;border:1px solid #cdd6da;border-radius:8px;font-size:14px;font-family:inherit}
+  textarea{resize:vertical;min-height:46px}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:720px){.row2{grid-template-columns:1fr}}
+  .names{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+  .nametag{background:var(--lightblue);color:var(--teal);padding:6px 10px;border-radius:20px;font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px}
+  .nametag b{cursor:pointer;color:var(--red)}
+  .btn{background:var(--orange);color:#fff;border:none;padding:12px 22px;border-radius:8px;font-size:15px;font-weight:700;cursor:pointer}
+  .btn:disabled{background:#c8cdd0;cursor:not-allowed}
+  .btn.ghost{background:#fff;color:var(--teal);border:1.5px solid var(--teal)}
+  .btn.green{background:var(--green)}
+  .hint{font-size:12px;color:var(--grey);margin-top:8px}
+  .gridhead{background:var(--teal);color:#fff;border-radius:12px;padding:16px 18px;margin-bottom:8px}
+  .gridhead h2{margin:0 0 4px;font-size:18px}
+  .gridhead .meta{font-size:13px;opacity:.9}
+  .banner{padding:11px 14px;border-radius:8px;font-size:13.5px;font-weight:600;margin-bottom:14px}
+  .banner.court{background:var(--amber);color:var(--ambertx)}
+  .banner.long{background:var(--tealsoft);color:var(--teal)}
+  .summary{position:sticky;top:0;z-index:20;background:#fff;border-radius:0 0 12px 12px;box-shadow:0 2px 8px rgba(0,0,0,.10);
+           display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 14px;margin:0 -16px 16px;border-top:3px solid var(--orange)}
+  .pill{font-size:13px;font-weight:700;padding:5px 11px;border-radius:20px}
+  .pill.c{background:#E3F4EB;color:var(--green)} .pill.n{background:#FBE6E3;color:var(--red)}
+  .pill.p{background:#FBF1DC;color:var(--yellow)} .pill.na{background:#EDEFF1;color:var(--grey)}
+  .pill.tx{background:var(--teal);color:#fff}
+  .section{background:var(--orange);color:#fff;font-weight:700;padding:9px 14px;border-radius:8px;margin:18px 0 10px;font-size:15px}
+  .pt{background:#fff;border:1px solid #e3e8ea;border-radius:10px;padding:14px;margin-bottom:10px}
+  .pt .top{display:flex;gap:10px;align-items:flex-start}
+  .pt .no{background:var(--teal);color:#fff;border-radius:6px;min-width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex:0 0 auto}
+  .pt .theme{font-weight:700;color:var(--teal);font-size:14.5px}
+  .pt .control{font-size:14px;margin:3px 0 6px}
+  .pt .ref{display:inline-block;background:var(--lightblue);color:var(--teal);font-size:11.5px;padding:3px 8px;border-radius:6px;margin-bottom:10px}
+  .opts{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+  .opt{border:1.5px solid #d3dadd;border-radius:7px;padding:6px 12px;font-size:13px;font-weight:600;cursor:pointer;background:#fff;color:#555}
+  .opt.c.on{background:var(--green);color:#fff;border-color:var(--green)}
+  .opt.n.on{background:var(--red);color:#fff;border-color:var(--red)}
+  .opt.p.on{background:var(--yellow);color:#fff;border-color:var(--yellow)}
+  .opt.na.on{background:var(--grey);color:#fff;border-color:var(--grey)}
+  .iorow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media(max-width:720px){.iorow{grid-template-columns:1fr}}
+  .iorow label{font-size:12px;font-weight:600;color:var(--grey);display:block;margin-bottom:3px}
+  .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+  .hidden{display:none}
+  .err{background:#FBE6E3;color:var(--red);padding:10px 14px;border-radius:8px;font-size:13px;margin-top:10px}
+</style>
+</head>
+<body>
+<header class="app">
+  <span class="logo">Destination Prévention</span>
+  <span class="tag">· Inspection des bases vie sur chantier — CSE / CSSCT</span>
+</header>
+
+<div class="wrap">
+
+<section id="step1">
+  <h1>Inspection des installations d'hygiène et de vie (bases vie)</h1>
+  <p class="sub">Étape 1 — Choisissez le type de chantier, identifiez les élus inspecteurs, puis lancez l'inspection. Le bon référentiel sera chargé automatiquement.</p>
+
+  <div class="card">
+    <label class="fld" style="margin-top:0">1. Durée du chantier inspecté</label>
+    <div class="choices">
+      <div class="choice court" data-reg="court" onclick="selReg('court')">
+        <span class="badge">≤ 4 MOIS</span>
+        <h3>Chantier de courte durée</h3>
+        <p>Régime dérogatoire (art. R.4534-137). Installations de base vie <b>mobiles</b> admises (véhicules de chantier aménagés). Minimum vital obligatoire.</p>
+      </div>
+      <div class="choice long" data-reg="long" onclick="selReg('long')">
+        <span class="badge">&gt; 4 MOIS</span>
+        <h3>Chantier de longue durée</h3>
+        <p>Aucune dérogation. Régime <b>complet</b> des installations fixes (art. R.4228) : douches, hébergement, local de restauration dès 50 salariés.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="row2">
+      <div><label class="fld" style="margin-top:0">Date de l'inspection</label><input type="date" id="f_date"></div>
+      <div><label class="fld" style="margin-top:0">N° d'inspection</label><input type="text" id="f_num" placeholder="ex : 2026-03"></div>
+    </div>
+    <label class="fld">Chantier / lieu inspecté</label>
+    <input type="text" id="f_lieu" placeholder="ex : Chantier ZAC Les Granges — Chambéry">
+    <label class="fld">2. Élu(s) CSE / CSSCT inspecteur(s)</label>
+    <div class="row2" style="grid-template-columns:1fr auto;align-items:end">
+      <input type="text" id="f_name" placeholder="Nom et prénom de l'élu" onkeydown="if(event.key==='Enter'){addName();event.preventDefault();}">
+      <button class="btn ghost" onclick="addName()">+ Ajouter</button>
+    </div>
+    <div class="names" id="namelist"></div>
+    <div class="hint">Ajoutez au moins un élu. Les noms figureront sur le fichier Excel exporté.</div>
+  </div>
+
+  <button class="btn" id="startBtn" disabled onclick="start()">Commencer l'inspection →</button>
+  <div id="step1err"></div>
+</section>
+
+<section id="step2" class="hidden">
+  <div class="gridhead">
+    <h2 id="gtitle"></h2>
+    <div class="meta" id="gmeta"></div>
+  </div>
+  <div id="gbanner"></div>
+
+  <div class="summary">
+    <span class="pill c">✔ Conformes : <span id="cConf">0</span></span>
+    <span class="pill n">✖ Non-conf. : <span id="cNc">0</span></span>
+    <span class="pill p">⚠ Partiels : <span id="cPart">0</span></span>
+    <span class="pill na">N/A : <span id="cNa">0</span></span>
+    <span class="pill tx">Taux de conformité : <span id="cTaux">0,0 %</span></span>
+    <span style="flex:1"></span>
+    <span class="pill" style="background:#EDEFF1;color:#555">Répondus : <span id="cDone">0</span>/<span id="cTot">0</span></span>
+  </div>
+
+  <div id="gridbody"></div>
+
+  <div class="actions">
+    <button class="btn ghost" onclick="backToStart()">← Changer de chantier</button>
+    <button class="btn green" onclick="exportXLSX()">⬇ Exporter en Excel (.xlsx)</button>
+  </div>
+  <div class="hint">L'export reproduit la mise en forme officielle (en-tête, sections, références, synthèse et taux de conformité) et inclut un onglet « Mode d'emploi ».</div>
+  <div id="step2err"></div>
+</section>
+
+</div>
+
+<script>
+const REGIMES = {
+ court:{
+  key:"court",
+  sheet:"Grille ≤ 4 mois",
+  modeTitle:"MODE D'EMPLOI — BASES VIE · CHANTIER ≤ 4 MOIS",
+  title:"GRILLE D'INSPECTION SSCT — BASES VIE  ·  CHANTIER DE COURTE DURÉE (≤ 4 MOIS)",
+  subtitle:"Inspection périodique CSE / CSSCT  —  Régime dérogatoire art. R.4534-137  —  Destination Prévention",
+  banner:"⚠  CHANTIER ≤ 4 MOIS — Régime dérogatoire (art. R.4534-137) : installations de base vie MOBILES admises (véhicules de chantier aménagés). Les exigences minimales ci-dessous restent OBLIGATOIRES.",
+  bannerBg:"FBE9D5", bannerTx:"9A4A00", bannerCls:"court",
+  file:"Grille_bases_vie_chantier_court_-4mois",
+  mode:[
+   ["h","OBJET DE CETTE GRILLE"],
+   ["p","Cette grille permet aux élus du CSE / CSSCT d'inspecter les installations d'hygiène et de vie (vestiaires, lavabos, WC, réfectoire, eau potable) sur les chantiers BTP de COURTE DURÉE. Elle est dédiée au régime dérogatoire de l'article R.4534-137 du Code du travail."],
+   ["warn","⚠  RÈGLE DES 4 MOIS (art. R.4534-137) — Pour un chantier dont la durée n'excède pas 4 mois, l'employeur peut déroger aux installations sanitaires et de restauration de droit commun (art. R.4228). Les installations de base vie MOBILES sont alors admises (véhicules de chantier aménagés — art. R.4534-140). MAIS les exigences minimales de cette grille restent OBLIGATOIRES. Au-delà de 4 mois : utilisez la grille « chantier longue durée »."],
+   ["h","LE CRITÈRE N'EST PAS LE CHIFFRE D'AFFAIRES"],
+   ["p","Le niveau d'équipement des bases vie ne dépend PAS du chiffre d'affaires du chantier. Les seuls déclencheurs légaux sont : (1) la DURÉE du chantier (seuil de 4 mois — art. R.4534-137) ; (2) l'EFFECTIF, qui fixe le nombre d'équipements (1 lavabo / 10, 1 WC + 1 urinoir / 20 hommes…) et rend le local de restauration obligatoire à partir de 50 salariés (art. R.4228-22) ; (3) la COORDINATION SPS, dont les catégories d'opérations dépendent du VOLUME en hommes-jours et du nombre d'entreprises (art. R.4532-1), et non du chiffre d'affaires."],
+   ["h","COMMENT REMPLIR"],
+   ["p","1. Renseigner la date, l'inspecteur, le chantier et le n° d'inspection. — 2. Pour chaque point, choisir : ✔ conforme, ✖ non-conforme, ⚠ partiel ou N/A. — 3. Décrire chaque écart dans « Observations » (constat factuel daté + photo) et proposer une action + un délai. — 4. Le taux de conformité se calcule automatiquement. — 5. Faire signer l'inspecteur et, si possible, le représentant de l'employeur."],
+   ["h","FRÉQUENCE"],
+   ["p","Au moins une inspection par trimestre (art. L.2312-13) et systématiquement à l'ouverture du chantier."],
+   ["h","RÉFÉRENCES PRINCIPALES (vérifiées sur Légifrance)"],
+   ["p","• Dérogation chantiers ≤ 4 mois : R.4534-137  • Vestiaire : R.4534-139  • Véhicules de chantier : R.4534-140  • Lavabos (1/10) : R.4534-141  • Réfectoire de chantier : R.4534-142  • Local d'accueil intempéries : R.4534-142-1  • Eau potable et fraîche (rév. 02/06/2025) : R.4534-143  • Cabinets d'aisance : R.4534-144  • Local de substitution : R.4534-145  • Coordination SPS : R.4532-14  • Inspections CSE : L.2312-13  • Sanctions pénales : L.4741-1."],
+   ["h","APRÈS L'INSPECTION"],
+   ["p","Transmettre le rapport au président du CSE et à la direction sous 8 jours ; inscrire les non-conformités au plan d'action du CSE et au DUERP ; en cas de DANGER GRAVE ET IMMINENT, déclencher le droit d'alerte (L.2312-60) et consigner au registre spécial daté et signé."],
+   ["p","© Destination Prévention — Outil d'accompagnement CSE / CSSCT — Références Code du travail en vigueur au 31/05/2026."]
+  ],
+  sections:[
+   ["1.  ORGANISATION, DOCUMENTATION & DURÉE DU CHANTIER",[
+    ["Durée du chantier","La durée prévisionnelle du chantier est ≤ 4 mois : le régime dérogatoire s'applique (installations de base vie MOBILES admises). Au-delà de 4 mois → utiliser la grille « chantier longue durée ».","C. trav. R.4534-137"],
+    ["Plan d'installation (PIC)","Le Plan d'Installation du Chantier fait apparaître l'emplacement de la base vie et des réseaux (eau, eaux usées, électricité) ; il est tenu à jour.","C. trav. R.4532-14"],
+    ["PGC SPS","Le Plan Général de Coordination définit les bases vie communes accessibles à TOUS les travailleurs, sous-traitants inclus.","C. trav. R.4532-44 et R.4532-14"],
+    ["PPSPS","Le PPSPS de chaque entreprise mentionne les installations d'hygiène que ses salariés vont utiliser (daté et signé).","C. trav. R.4532-64"],
+    ["DUERP","Le DUERP évalue le risque lié à l'absence ou l'insuffisance d'installations d'hygiène — AVANT le démarrage du chantier.","C. trav. R.4121-1 et R.4121-2"],
+    ["Affichage des secours","Coordonnées des secours (SAMU 15, pompiers 18), du médecin du travail et de l'inspection du travail affichées dans la base vie.","C. trav. R.4227-34"]
+   ]],
+   ["2.  VESTIAIRE / VÉHICULE DE CHANTIER  (installations mobiles admises)",[
+    ["Local-vestiaire ou véhicule","Un local-vestiaire est mis à disposition ; s'il n'est pas adapté au chantier, un véhicule de chantier spécialement aménagé peut être utilisé.","C. trav. R.4534-139 et R.4534-140"],
+    ["Aération & éclairage","Local (ou véhicule) convenablement aéré et éclairé.","C. trav. R.4534-139, 1°"],
+    ["Chauffage","Suffisamment chauffé (≥ 18 °C en période froide).","C. trav. R.4534-139, 1° / R.4223-13"],
+    ["Propreté quotidienne","Nettoyé au moins une fois par jour, tenu en état constant de propreté.","C. trav. R.4534-139, 2°"],
+    ["Armoires / patères","Armoires-vestiaires individuelles ; si le chantier est exigu, patères en nombre suffisant.","C. trav. R.4534-139, al. 3"],
+    ["Sièges","Sièges en nombre suffisant.","C. trav. R.4534-139, 3°"],
+    ["Aucun stockage dangereux","Aucun produit ou matériau dangereux ou salissant n'est entreposé dans le local-vestiaire.","C. trav. R.4534-139, al. 2"],
+    ["Séparation H / F","Vestiaires séparés (ou plages horaires distinctes) si le personnel est mixte.","C. trav. R.4228-2"],
+    ["Chantier souterrain","Pour un chantier souterrain, le vestiaire est installé au jour (en surface).","C. trav. R.4534-139, al. 4"]
+   ]],
+   ["3.  LAVABOS & MOYENS DE PROPRETÉ",[
+    ["Eau pour la propreté","Quantité d'eau potable suffisante ; si l'eau courante est impossible, un réservoir d'eau potable de capacité suffisante est raccordé aux lavabos.","C. trav. R.4534-141"],
+    ["Nombre de lavabos","1 orifice (lavabo ou rampe) pour 10 travailleurs — effectif de pointe.","C. trav. R.4534-141"],
+    ["Température réglable","Lavabos / rampes à température réglable si possible.","C. trav. R.4534-141"],
+    ["Savon & séchage","Moyens de nettoyage et de séchage/essuyage appropriés, entretenus et changés chaque fois que nécessaire.","C. trav. R.4534-141"],
+    ["Douches si travaux salissants","Si travaux salissants : douches à l'abri des intempéries (possibles dans le véhicule de chantier).","C. trav. R.4534-140"]
+   ]],
+   ["4.  CABINETS D'AISANCE (WC)",[
+    ["WC conformes","Des cabinets d'aisance conformes aux art. R.4228-11 à R.4228-15 sont mis à disposition sur le chantier.","C. trav. R.4534-144"],
+    ["Nombre suffisant","Au moins 1 cabinet + 1 urinoir pour 20 hommes ; 2 cabinets pour 20 femmes (effectif de pointe).","C. trav. R.4228-10 à R.4228-15"],
+    ["Cabines autonomes","Si cabines autonomes (WC chimiques) : conformes NF EN 16194, vidange & désinfection régulières — contrat de service à conserver.","Norme NF EN 16194 / OPPBTP"],
+    ["Séparation H / F","Cabinets séparés hommes / femmes ; récipient pour garnitures périodiques côté femmes.","C. trav. R.4228-10"],
+    ["Pas de communication directe","Les WC ne communiquent pas directement avec le réfectoire ou le vestiaire ; aucun dégagement d'odeur.","C. trav. R.4228-11"],
+    ["Chasse & papier","Chasse d'eau fonctionnelle + papier hygiénique disponible en permanence.","C. trav. R.4228-11"],
+    ["Propreté","Sol et parois lavables ; nettoyage et désinfection au moins une fois par jour.","C. trav. R.4228-13"]
+   ]],
+   ["5.  RESTAURATION & ACCUEIL",[
+    ["Local réfectoire","Si les travailleurs prennent leur repas sur le chantier, un local réfectoire est mis à disposition.","C. trav. R.4534-142"],
+    ["Équipement réfectoire","Tables et chaises en nombre suffisant ; appareil de réchauffage/cuisson ; garde-manger (réfrigérateur si possible).","C. trav. R.4534-142, 1° et 2°"],
+    ["Propreté du réfectoire","Local tenu en parfait état de propreté.","C. trav. R.4534-142, 3°"],
+    ["Accueil intempéries","Local (ou aménagement équivalent) préservant santé et sécurité en cas de conditions climatiques défavorables.","C. trav. R.4534-142-1"],
+    ["Local de substitution","Si la base vie est impossible sur le chantier : l'employeur a recherché à proximité un local/emplacement au moins équivalent.","C. trav. R.4534-145"]
+   ]],
+   ["6.  EAU POTABLE & BOISSONS",[
+    ["Eau potable et fraîche","Eau potable et fraîche mise à disposition pour se désaltérer et se rafraîchir.","C. trav. R.4534-143"],
+    ["Quantité minimale","Si l'eau courante est impossible : au moins 3 litres d'eau potable / jour / travailleur.","C. trav. R.4534-143"],
+    ["Boissons chaudes","En période froide ou intempéries : boissons chaudes non alcoolisées mises gratuitement à disposition (selon CCN BTP).","C. trav. R.4534-143 / CCN BTP"]
+   ]],
+   ["7.  AÉRATION & AMBIANCE THERMIQUE  (chantiers soumis à coordination SPS)",[
+    ["Locaux fermés","Les locaux fermés (propres, loués ou mis à disposition) respectent les règles d'aération, d'ambiance thermique, de sécurité et d'aménagement des lieux de travail.","C. trav. R.4534-138"]
+   ]],
+   ["8.  ACCÈS DE TOUS LES TRAVAILLEURS",[
+    ["Sous-traitants","Les salariés des sous-traitants accèdent aux bases vie dans des conditions équivalentes.","C. trav. R.4532-14 / Cass. crim. 7-5-2019"],
+    ["Intérimaires","Les intérimaires accèdent aux mêmes installations d'hygiène et de restauration (égalité de traitement).","C. trav. L.1251-21"],
+    ["Accueil","Chaque nouvel arrivant est informé de l'emplacement et de l'usage des bases vie.","C. trav. R.4141-13"]
+   ]]
+  ]
+ },
+ long:{
+  key:"long",
+  sheet:"Grille > 4 mois",
+  modeTitle:"MODE D'EMPLOI — BASES VIE · CHANTIER > 4 MOIS",
+  title:"GRILLE D'INSPECTION SSCT — BASES VIE  ·  CHANTIER DE LONGUE DURÉE (> 4 MOIS)",
+  subtitle:"Inspection périodique CSE / CSSCT  —  Régime complet (installations fixes, art. R.4228)  —  Destination Prévention",
+  banner:"CHANTIER > 4 MOIS — Aucune dérogation : régime COMPLET des installations FIXES / durables (art. R.4228) + obligations BTP. Local de restauration obligatoire dès 50 salariés (R.4228-22).",
+  bannerBg:"DCE7EA", bannerTx:"1C5060", bannerCls:"long",
+  file:"Grille_bases_vie_chantier_long_+4mois",
+  mode:[
+   ["h","OBJET DE CETTE GRILLE"],
+   ["p","Cette grille permet aux élus du CSE / CSSCT d'inspecter les installations d'hygiène et de vie (vestiaires, lavabos, douches, WC, restauration, hébergement) sur les chantiers BTP de LONGUE DURÉE — plus de 4 mois."],
+   ["warn","⚠  CHANTIER > 4 MOIS — AUCUNE DÉROGATION. La dérogation de l'article R.4534-137 ne s'applique PAS : le régime complet des installations FIXES et durables (art. R.4228) est pleinement exigible, en plus des obligations propres au BTP. En pratique : base vie modulaire/permanente, douches pour travaux salissants, et local de restauration obligatoire dès 50 salariés (art. R.4228-22)."],
+   ["h","LE CRITÈRE N'EST PAS LE CHIFFRE D'AFFAIRES"],
+   ["p","Le niveau d'équipement des bases vie ne dépend PAS du chiffre d'affaires du chantier. Les seuls déclencheurs légaux sont : (1) la DURÉE (seuil de 4 mois — art. R.4534-137, qui ne joue plus ici) ; (2) l'EFFECTIF, qui fixe le nombre d'équipements (1 lavabo / 10, 1 douche / 8 pour travaux salissants, 1 WC + 1 urinoir / 20 hommes…) et rend le local de restauration obligatoire dès 50 salariés (art. R.4228-22) ; (3) la COORDINATION SPS, dont les catégories d'opérations dépendent du VOLUME en hommes-jours et du nombre d'entreprises (art. R.4532-1), et non du chiffre d'affaires."],
+   ["h","COMMENT REMPLIR"],
+   ["p","1. Renseigner la date, l'inspecteur, le chantier et le n° d'inspection. — 2. Pour chaque point, choisir : ✔ conforme, ✖ non-conforme, ⚠ partiel ou N/A. — 3. Décrire chaque écart dans « Observations » et proposer une action + un délai. — 4. Le taux de conformité se calcule automatiquement. — 5. Faire signer l'inspecteur et, si possible, le représentant de l'employeur."],
+   ["h","FRÉQUENCE"],
+   ["p","Au moins une inspection par trimestre (art. L.2312-13). Associer le médecin du travail au moins une fois par an."],
+   ["h","RÉFÉRENCES PRINCIPALES (vérifiées sur Légifrance)"],
+   ["p","• Régime sanitaire de droit commun : R.4228-1 à R.4228-18  • Restauration : R.4228-19 à R.4228-25 (local obligatoire ≥ 50 salariés : R.4228-22)  • Hébergement : R.4228-26 à R.4228-35 et R.4534-146  • Vestiaires/lavabos/douches : R.4228-2 à R.4228-9  • Eau potable (rév. 02/06/2025) : R.4534-143  • Aération / thermique / sécurité : R.4534-138  • Coordination SPS : R.4532-1, R.4532-14  • Inspections CSE : L.2312-13  • Sanctions : L.4741-1."],
+   ["h","APRÈS L'INSPECTION"],
+   ["p","Transmettre le rapport au président du CSE et à la direction sous 8 jours ; inscrire les non-conformités au plan d'action du CSE et au DUERP ; en cas de DANGER GRAVE ET IMMINENT, déclencher le droit d'alerte (L.2312-60) et consigner au registre spécial daté et signé."],
+   ["p","© Destination Prévention — Outil d'accompagnement CSE / CSSCT — Références Code du travail en vigueur au 31/05/2026."]
+  ],
+  sections:[
+   ["1.  ORGANISATION, DOCUMENTATION & DURÉE DU CHANTIER",[
+    ["Durée du chantier","Durée prévisionnelle > 4 mois : AUCUNE dérogation. Le régime COMPLET des installations FIXES / durables (art. R.4228) s'applique pleinement, en plus des obligations BTP.","C. trav. R.4534-137 (a contrario)"],
+    ["Plan d'installation (PIC)","Le PIC fait apparaître l'emplacement de la base vie et des réseaux (eau, eaux usées, électricité) ; il est tenu à jour.","C. trav. R.4532-14"],
+    ["PGC SPS","Le PGC définit les bases vie communes accessibles à TOUS les travailleurs, sous-traitants inclus.","C. trav. R.4532-44 et R.4532-14"],
+    ["PPSPS","Le PPSPS de chaque entreprise mentionne les installations d'hygiène utilisées (daté, signé).","C. trav. R.4532-64"],
+    ["DUERP","Le DUERP évalue le risque d'hygiène lié aux installations du chantier, avant démarrage et à chaque évolution.","C. trav. R.4121-1 et R.4121-2"],
+    ["Affichage des secours","Coordonnées des secours, du médecin du travail et de l'inspection du travail affichées dans la base vie.","C. trav. R.4227-34"]
+   ]],
+   ["2.  VESTIAIRES  (installations fixes / modulaires durables)",[
+    ["Local-vestiaire dédié","Local en dur ou modulaire, distinct des zones de travail et de stockage, de surface convenable.","C. trav. R.4228-2 / R.4534-139"],
+    ["Armoires individuelles","1 armoire-vestiaire individuelle fermant à clé par salarié, à double compartiment (vêtements ville / travail).","C. trav. R.4228-5 et R.4228-6"],
+    ["Sièges","Sièges en nombre suffisant pour se changer et se chausser.","C. trav. R.4228-4"],
+    ["Aération / chauffage / éclairage","Local aéré, chauffé (≥ 18 °C en saison froide) et correctement éclairé.","C. trav. R.4228-4 / R.4223-13"],
+    ["Propreté","Local nettoyé chaque jour et tenu propre.","C. trav. R.4228-4"],
+    ["Séparation H / F","Vestiaires séparés hommes / femmes si personnel mixte.","C. trav. R.4228-2"]
+   ]],
+   ["3.  LAVABOS & DOUCHES",[
+    ["Lavabos","1 lavabo pour 10 salariés, eau potable, à température réglable.","C. trav. R.4228-7"],
+    ["Eau chaude","Eau des lavabos à température réglable (chaude ET froide).","C. trav. R.4228-7"],
+    ["Savon & essuyage","Savon + moyens d'essuyage ou de séchage propres à disposition, changés régulièrement.","C. trav. R.4228-8"],
+    ["Douches (travaux salissants)","Pour travaux insalubres ou salissants : douches en cabine individuelle, au moins 1 pour 8 personnes.","C. trav. R.4228-8 et R.4228-9"],
+    ["Temps de douche","Le temps passé à la douche est rémunéré comme temps de travail pour les travaux insalubres/salissants.","C. trav. R.4228-9"]
+   ]],
+   ["4.  CABINETS D'AISANCE (WC)",[
+    ["Nombre suffisant","1 cabinet + 1 urinoir pour 20 hommes ; 2 cabinets pour 20 femmes (effectif simultané) — à multiplier selon l'effectif.","C. trav. R.4228-10 à R.4228-15"],
+    ["Séparation H / F","Cabinets séparés hommes / femmes ; récipient pour garnitures périodiques côté femmes.","C. trav. R.4228-10"],
+    ["Pas de communication directe","Les WC ne communiquent pas directement avec les locaux fermés où séjournent les salariés ; sas / vestibule.","C. trav. R.4228-11"],
+    ["Équipement","Chasse d'eau fonctionnelle, papier hygiénique en permanence, aucun dégagement d'odeur (ventilation).","C. trav. R.4228-11"],
+    ["Poste d'eau","Au moins un cabinet comporte un poste d'eau (lavage des mains à la sortie).","C. trav. R.4228-10"],
+    ["Propreté","Sol et parois imperméables ; nettoyage et désinfection au moins une fois par jour (registre).","C. trav. R.4228-13"]
+   ]],
+   ["5.  RESTAURATION",[
+    ["Interdiction de manger au poste","Interdiction de prendre les repas dans les locaux affectés au travail (affichage).","C. trav. R.4228-19"],
+    ["≥ 50 salariés : local de restauration","À partir de 50 salariés : un local de restauration est obligatoire, après avis du CSE.","C. trav. R.4228-22"],
+    ["Équipement du local","Tables et sièges suffisants ; 1 robinet d'eau potable fraîche et chaude pour 10 usagers ; moyen de réfrigération ; appareil de réchauffage des plats.","C. trav. R.4228-22"],
+    ["< 50 salariés : emplacement","En deçà de 50 salariés : emplacement permettant de se restaurer dans de bonnes conditions ; déclaration à l'inspection du travail et au médecin du travail.","C. trav. R.4228-23"],
+    ["Réfectoire de chantier","Si les repas sont pris sur le chantier : réfectoire conforme (tables/chaises, réchauffage, garde-manger, propreté).","C. trav. R.4534-142"]
+   ]],
+   ["6.  EAU POTABLE & BOISSONS",[
+    ["Eau potable et fraîche","Eau potable et fraîche mise à disposition pour se désaltérer et se rafraîchir.","C. trav. R.4534-143"],
+    ["Marquage de l'eau","Eau potable clairement identifiée et séparée de l'eau non potable (pictogrammes, robinets distincts).","C. trav. R.4225-2"],
+    ["Boissons chaudes","En période froide / intempéries : boissons chaudes non alcoolisées gratuites (selon CCN BTP).","C. trav. R.4534-143 / CCN BTP"]
+   ]],
+   ["7.  AÉRATION, THERMIQUE, ÉCLAIRAGE & SÉCURITÉ DES LIEUX",[
+    ["Aération / assainissement","Renouvellement d'air des locaux conforme (bouches non obstruées).","C. trav. R.4534-138 / R.4222-1 et s."],
+    ["Ambiance thermique","≥ 18 °C en période froide ; protection contre la chaleur en été.","C. trav. R.4534-138 / R.4223-13 et R.4223-15"],
+    ["Éclairage","Éclairage suffisant des locaux de vie et des circulations.","C. trav. R.4223-2 et s."],
+    ["Sécurité des lieux","Issues, signalisation, sols antidérapants : règles de sécurité des lieux de travail appliquées à la base vie.","C. trav. R.4534-138 / R.4224-2 à R.4224-18"]
+   ]],
+   ["8.  HÉBERGEMENT DES TRAVAILLEURS  (si applicable)",[
+    ["Existence d'un hébergement","Si des travailleurs sont logés sur le chantier, les conditions d'hébergement sont conformes au Code du travail.","C. trav. R.4534-146"],
+    ["Sécurité incendie","Locaux d'hébergement conformes aux règles de prévention des incendies et d'évacuation.","C. trav. R.4534-146 / R.4227-1 à R.4227-14"],
+    ["Conditions matérielles","Logement aéré, chauffé, éclairé, 1 lit individuel par personne, eau potable, propre, non en sous-sol sauf exception (≈ 6 m² / personne).","C. trav. R.4534-146 / R.4228-26 et s."],
+    ["Logements mobiles","Caravanes / mobil-homes admis à titre provisoire avec mesures compensatrices documentées (conditions au moins équivalentes).","C. trav. R.4534-146, al. 2"],
+    ["Retenue logement","Toute somme retenue pour le logement est plafonnée et conforme (déduction sur bulletin de paie).","C. trav. R.4228-27 / L.3251-2"]
+   ]],
+   ["9.  CSE / CSSCT — ACCÈS, CONSULTATION & ALERTE",[
+    ["Accès sous-traitants / intérimaires","Sous-traitants et intérimaires accèdent aux mêmes installations d'hygiène et de restauration.","C. trav. R.4532-14 / L.1251-21"],
+    ["Consultation du CSE","Le CSE est consulté avant tout aménagement modifiant l'hygiène ; avis exprès recueilli avant la création du local de restauration (≥ 50 salariés).","C. trav. L.2312-8 et R.4228-22"],
+    ["Inspections périodiques","Le CSE / CSSCT réalise des inspections au moins trimestrielles, consignées (cette grille = preuve).","C. trav. L.2312-13"],
+    ["Droit d'alerte DGI","En cas de danger grave et imminent lié à l'hygiène : registre d'alerte tenu, coté et paraphé.","C. trav. L.2312-60 / L.4131-1"]
+   ]]
+  ]
+ }
+};
+
+let curReg=null, names=[], answers={};
+
+function selReg(k){curReg=k;document.querySelectorAll('.choice').forEach(c=>c.classList.toggle('sel',c.dataset.reg===k));refreshStart();}
+function addName(){const i=document.getElementById('f_name');const v=i.value.trim();if(!v)return;names.push(v);i.value='';renderNames();refreshStart();}
+function renderNames(){document.getElementById('namelist').innerHTML=names.map((n,idx)=>`<span class="nametag">${esc(n)} <b onclick="rmName(${idx})">✕</b></span>`).join('');}
+function rmName(i){names.splice(i,1);renderNames();refreshStart();}
+function refreshStart(){document.getElementById('startBtn').disabled=!(curReg&&names.length>0);}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+
+function start(){if(!curReg||names.length===0)return;buildGrid();document.getElementById('step1').classList.add('hidden');document.getElementById('step2').classList.remove('hidden');window.scrollTo(0,0);}
+function backToStart(){document.getElementById('step2').classList.add('hidden');document.getElementById('step1').classList.remove('hidden');window.scrollTo(0,0);}
+
+function buildGrid(){
+  const R=REGIMES[curReg];
+  document.getElementById('gtitle').textContent=R.title;
+  const date=document.getElementById('f_date').value, lieu=document.getElementById('f_lieu').value, num=document.getElementById('f_num').value;
+  document.getElementById('gmeta').innerHTML=`📅 ${esc(date||'—')} &nbsp;|&nbsp; 📍 ${esc(lieu||'—')} &nbsp;|&nbsp; 🔢 ${esc(num||'—')}<br>👤 ${esc(names.join(', '))}`;
+  const b=document.getElementById('gbanner');b.className='banner '+R.bannerCls;b.textContent=R.banner;
+  let html='',n=0;answers={};
+  R.sections.forEach((sec,si)=>{
+    html+=`<div class="section">${esc(sec[0])}</div>`;
+    sec[1].forEach((p,pi)=>{
+      n++;const id=si+'-'+pi;
+      html+=`<div class="pt" id="pt_${id}"><div class="top"><div class="no">${n}</div><div>`+
+        `<div class="theme">${esc(p[0])}</div><div class="control">${esc(p[1])}</div><span class="ref">${esc(p[2])}</span></div></div>`+
+        `<div class="opts">`+
+        `<div class="opt c" onclick="setA('${id}','conf',this)">✔ Conforme</div>`+
+        `<div class="opt n" onclick="setA('${id}','nc',this)">✖ Non-conforme</div>`+
+        `<div class="opt p" onclick="setA('${id}','part',this)">⚠ Partiel</div>`+
+        `<div class="opt na" onclick="setA('${id}','na',this)">N/A</div></div>`+
+        `<div class="iorow"><div><label>Observations / constats</label><textarea oninput="setObs('${id}',this.value)" placeholder="Constat factuel, daté…"></textarea></div>`+
+        `<div><label>Action corrective & délai</label><textarea oninput="setAct('${id}',this.value)" placeholder="Action + échéance"></textarea></div></div></div>`;
+      answers[id]={status:'',obs:'',act:''};
+    });
+  });
+  document.getElementById('gridbody').innerHTML=html;
+  document.getElementById('cTot').textContent=n;updateSummary();
+}
+function setA(id,st,el){answers[id].status=(answers[id].status===st)?'':st;const parent=el.parentNode;parent.querySelectorAll('.opt').forEach(o=>o.classList.remove('on'));if(answers[id].status)el.classList.add('on');updateSummary();}
+function setObs(id,v){answers[id].obs=v;}
+function setAct(id,v){answers[id].act=v;}
+function updateSummary(){
+  let c=0,nc=0,pa=0,na=0,done=0,tot=0;
+  for(const k in answers){tot++;const s=answers[k].status;if(s)done++;if(s==='conf')c++;else if(s==='nc')nc++;else if(s==='part')pa++;else if(s==='na')na++;}
+  document.getElementById('cConf').textContent=c;document.getElementById('cNc').textContent=nc;document.getElementById('cPart').textContent=pa;
+  document.getElementById('cNa').textContent=na;document.getElementById('cDone').textContent=done;
+  const denom=tot-na,taux=denom>0?(c/denom):0;
+  document.getElementById('cTaux').textContent=(taux*100).toFixed(1).replace('.',',')+' %';
+}
+
+const TEAL="1C5060",ORANGE="F5821F",LIGHTBLUE="E8EFF1",LEGEND="F7F8F9",GREY="6B7280",DARK="2B2B2B",WHITE="FFFFFF",AMBER="FBE9D5",AMBERTX="9A4A00",TEALSOFT="DCE7EA";
+const BORD={top:{style:"thin",color:{rgb:"D9DEE2"}},bottom:{style:"thin",color:{rgb:"D9DEE2"}},left:{style:"thin",color:{rgb:"D9DEE2"}},right:{style:"thin",color:{rgb:"D9DEE2"}}};
+function S(o){return o;}
+function fnt(o){o.name=o.name||"Calibri";return o;}
+
+function exportXLSX(){
+  const errBox=document.getElementById('step2err');errBox.innerHTML='';
+  if(typeof XLSX==='undefined'){errBox.innerHTML='<div class="err">La librairie Excel n’a pas pu être chargée. Vérifiez votre connexion internet puis réessayez (l’export a besoin d’accéder au CDN une fois).</div>';return;}
+  const R=REGIMES[curReg];
+  const wb=XLSX.utils.book_new();
+  wb.SheetNames.push("Mode d'emploi");wb.Sheets["Mode d'emploi"]=buildModeWS(R);
+  wb.SheetNames.push(R.sheet);wb.Sheets[R.sheet]=buildGrilleWS(R);
+  const date=document.getElementById('f_date').value||'';
+  XLSX.writeFile(wb,R.file+(date?'_'+date:'')+'.xlsx',{cellStyles:true});
+}
+function mkWS(cells,maxR,maxC,merges,cols,rows){const ws={};for(const k in cells)ws[k]=cells[k];ws['!ref']=XLSX.utils.encode_range({s:{r:0,c:0},e:{r:maxR,c:maxC}});ws['!merges']=merges;ws['!cols']=cols;ws['!rows']=rows;return ws;}
+
+function buildGrilleWS(R){
+  const cells={},merges=[],rows=[],C=10;
+  function put(r,c,v,s,t){cells[XLSX.utils.encode_cell({r:r,c:c})]={v:v,t:t||'s',s:s};}
+  function mg(r1,c1,r2,c2){merges.push({s:{r:r1,c:c1},e:{r:r2,c:c2}});}
+  function fillRow(r,c0,c1,s){for(let c=c0;c<=c1;c++){const k=XLSX.utils.encode_cell({r:r,c:c});if(!cells[k])put(r,c,'',s);}}
+  const date=document.getElementById('f_date').value||'',lieu=document.getElementById('f_lieu').value||'',num=document.getElementById('f_num').value||'';
+  put(0,0,R.title,S({fill:{fgColor:{rgb:TEAL}},font:fnt({bold:true,sz:14,color:{rgb:WHITE}}),alignment:{horizontal:"center",vertical:"center"}}));mg(0,0,0,C-1);rows[0]={hpt:32};
+  put(1,0,R.subtitle,S({fill:{fgColor:{rgb:TEAL}},font:fnt({italic:true,sz:9.5,color:{rgb:WHITE}}),alignment:{horizontal:"center",vertical:"center"}}));mg(1,0,1,C-1);rows[1]={hpt:18};
+  put(2,0,R.banner,S({fill:{fgColor:{rgb:R.bannerBg}},font:fnt({bold:true,sz:10,color:{rgb:R.bannerTx}}),alignment:{horizontal:"left",vertical:"center",wrapText:true}}));mg(2,0,2,C-1);rows[2]={hpt:46};
+  const lblS=S({fill:{fgColor:{rgb:LIGHTBLUE}},font:fnt({bold:true,sz:10,color:{rgb:TEAL}}),alignment:{horizontal:"left",vertical:"center"}});
+  const inpS=S({fill:{fgColor:{rgb:WHITE}},font:fnt({sz:10,color:{rgb:DARK}}),alignment:{horizontal:"left",vertical:"center",wrapText:true},border:BORD});
+  put(3,0,"📅  Date de l'inspection :",lblS);mg(3,0,3,1);put(3,2,date,inpS);mg(3,2,3,4);fillRow(3,2,4,inpS);
+  put(3,5,"👤  Inspecteur(s) CSE / CSSCT :",lblS);mg(3,5,3,6);put(3,7,names.join(', '),inpS);mg(3,7,3,9);fillRow(3,7,9,inpS);rows[3]={hpt:24};
+  put(4,0,"📍  Chantier / lieu inspecté :",lblS);mg(4,0,4,1);put(4,2,lieu,inpS);mg(4,2,4,4);fillRow(4,2,4,inpS);
+  put(4,5,"🔢  N° d'inspection :",lblS);mg(4,5,4,6);put(4,7,num,inpS);mg(4,7,4,9);fillRow(4,7,9,inpS);rows[4]={hpt:21};
+  const hdr=["N°","THÈME / DOMAINE","POINT DE CONTRÔLE","RÉFÉRENCE RÉGLEMENTAIRE","✔ CONF.","✖ NON-C.","⚠ PART.","N/A","OBSERVATIONS / CONSTATS","ACTION CORRECTIVE & DÉLAI"];
+  const hS=S({fill:{fgColor:{rgb:TEAL}},font:fnt({bold:true,sz:9,color:{rgb:WHITE}}),alignment:{horizontal:"center",vertical:"center",wrapText:true},border:BORD});
+  hdr.forEach((h,i)=>put(5,i,h,hS));rows[5]={hpt:30};
+  put(6,0,"  LÉGENDE :   ✔ CONFORME = exigence respectée   |   ✖ NON-CONFORME → action obligatoire   |   ⚠ PARTIEL = à corriger   |   N/A = non applicable.   « x » = case cochée.",S({fill:{fgColor:{rgb:LEGEND}},font:fnt({sz:8.5,color:{rgb:GREY}}),alignment:{horizontal:"left",vertical:"center"}}));mg(6,0,6,C-1);rows[6]={hpt:20};
+  const secS=S({fill:{fgColor:{rgb:ORANGE}},font:fnt({bold:true,sz:10.5,color:{rgb:WHITE}}),alignment:{horizontal:"left",vertical:"center"}});
+  const numS=S({fill:{fgColor:{rgb:WHITE}},font:fnt({sz:10,color:{rgb:DARK}}),alignment:{horizontal:"center",vertical:"center"},border:BORD});
+  const thmS=S({fill:{fgColor:{rgb:WHITE}},font:fnt({bold:true,sz:10,color:{rgb:TEAL}}),alignment:{horizontal:"left",vertical:"center",wrapText:true},border:BORD});
+  const ctrS=S({fill:{fgColor:{rgb:WHITE}},font:fnt({sz:10,color:{rgb:DARK}}),alignment:{horizontal:"left",vertical:"top",wrapText:true},border:BORD});
+  const refS=S({fill:{fgColor:{rgb:LIGHTBLUE}},font:fnt({sz:8.5,color:{rgb:TEAL}}),alignment:{horizontal:"left",vertical:"top",wrapText:true},border:BORD});
+  const chkS=S({fill:{fgColor:{rgb:WHITE}},font:fnt({bold:true,sz:12,color:{rgb:TEAL}}),alignment:{horizontal:"center",vertical:"center"},border:BORD});
+  const obsS=S({fill:{fgColor:{rgb:WHITE}},font:fnt({sz:9,color:{rgb:DARK}}),alignment:{horizontal:"left",vertical:"top",wrapText:true},border:BORD});
+  let r=7,n=0,nbConf=0,nbNc=0,nbPart=0,nbNa=0;
+  R.sections.forEach((sec,si)=>{
+    put(r,0,"   "+sec[0],secS);mg(r,0,r,C-1);fillRow(r,0,C-1,secS);rows[r]={hpt:22};r++;
+    sec[1].forEach((p,pi)=>{
+      n++;const a=answers[si+'-'+pi]||{status:'',obs:'',act:''};
+      put(r,0,n,numS,'n');put(r,1,p[0],thmS);put(r,2,p[1],ctrS);put(r,3,p[2],refS);
+      const marks=['','','',''];
+      if(a.status==='conf'){marks[0]='x';nbConf++;}else if(a.status==='nc'){marks[1]='x';nbNc++;}else if(a.status==='part'){marks[2]='x';nbPart++;}else if(a.status==='na'){marks[3]='x';nbNa++;}
+      for(let k=0;k<4;k++)put(r,4+k,marks[k],chkS);
+      put(r,8,a.obs||'',obsS);put(r,9,a.act||'',obsS);rows[r]={hpt:72};r++;
+    });
+  });
+  r++;put(r,0,"   SYNTHÈSE DE L'INSPECTION",secS);mg(r,0,r,C-1);fillRow(r,0,C-1,secS);rows[r]={hpt:22};r++;
+  const synL=S({fill:{fgColor:{rgb:TEALSOFT}},font:fnt({bold:true,sz:10,color:{rgb:TEAL}}),alignment:{horizontal:"left",vertical:"center"}});
+  const synV=S({fill:{fgColor:{rgb:WHITE}},font:fnt({bold:true,sz:11,color:{rgb:DARK}}),alignment:{horizontal:"center",vertical:"center"},border:BORD});
+  const synVp=S({fill:{fgColor:{rgb:WHITE}},font:fnt({bold:true,sz:11,color:{rgb:DARK}}),alignment:{horizontal:"center",vertical:"center"},border:BORD,numFmt:"0.0%"});
+  function syn(lbl,val,pct){put(r,1,lbl,synL);mg(r,1,r,7);fillRow(r,1,7,synL);put(r,8,val,pct?synVp:synV,'n');mg(r,8,r,9);rows[r]={hpt:19};r++;}
+  const denom=n-nbNa,taux=denom>0?nbConf/denom:0;
+  syn("Nombre de points CONFORMES (✔)",nbConf);
+  syn("Nombre de points NON-CONFORMES (✖)",nbNc);
+  syn("Nombre de points PARTIELS (⚠)",nbPart);
+  syn("Nombre de points NON APPLICABLES (N/A)",nbNa);
+  syn("Nombre total de points contrôlés",n);
+  syn("TAUX DE CONFORMITÉ  =  Conformes / (Total − N/A)",taux,true);
+  r++;
+  const sgnS=S({fill:{fgColor:{rgb:LIGHTBLUE}},font:fnt({bold:true,sz:10,color:{rgb:TEAL}}),alignment:{horizontal:"left",vertical:"top"}});
+  put(r,0,"Signature de l'inspecteur CSE / CSSCT :",sgnS);mg(r,0,r,4);fillRow(r,0,4,sgnS);
+  put(r,5,"Signature de l'employeur / représentant :",sgnS);mg(r,5,r,9);fillRow(r,5,9,sgnS);rows[r]={hpt:55};
+  const cols=[5,22,52,36,9,9,9,6,40,30].map(w=>({wch:w}));
+  return mkWS(cells,r,C-1,merges,cols,rows);
+}
+
+function buildModeWS(R){
+  const cells={},merges=[],rows=[];
+  function put(r,c,v,s){cells[XLSX.utils.encode_cell({r:r,c:c})]={v:v,t:'s',s:s};}
+  put(0,0,R.modeTitle,S({fill:{fgColor:{rgb:TEAL}},font:fnt({bold:true,sz:14,color:{rgb:WHITE}}),alignment:{horizontal:"center",vertical:"center"}}));
+  merges.push({s:{r:0,c:0},e:{r:0,c:1}});put(0,1,'',S({fill:{fgColor:{rgb:TEAL}}}));rows[0]={hpt:30};
+  let r=2;
+  R.mode.forEach(function(item){
+    const k=item[0],t=item[1];let s,h;
+    if(k==='h'){s=S({fill:{fgColor:{rgb:ORANGE}},font:fnt({bold:true,sz:11,color:{rgb:WHITE}}),alignment:{horizontal:"left",vertical:"center"}});h=22;}
+    else if(k==='warn'){s=S({fill:{fgColor:{rgb:AMBER}},font:fnt({bold:true,sz:10.5,color:{rgb:AMBERTX}}),alignment:{horizontal:"left",vertical:"top",wrapText:true}});h=14*(1+Math.floor(t.length/95))+10;}
+    else{s=S({font:fnt({sz:10,color:{rgb:DARK}}),alignment:{horizontal:"left",vertical:"top",wrapText:true}});h=14*(1+Math.floor(t.length/98));}
+    put(r,1,t,s);rows[r]={hpt:h};r++;
+  });
+  return mkWS(cells,r,1,merges,[{wch:4},{wch:114}],rows);
+}
+
+window.addEventListener('load',function(){if(typeof XLSX==='undefined'){const s=document.createElement('script');s.src="https://unpkg.com/xlsx-js-style@1.2.0/dist/xlsx.bundle.js";document.head.appendChild(s);}});
+</script>
+</body>
+</html>
