@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Inspection CSE — Dépôt BTP Mauro</title>
+<script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
+<style>
+  :root{
+    --petrole:#1C5060; --orange:#F5821F;
+    --reg:#C0392B; --inrs:#1F6FB2; --opp:#E07B16;
+    --reg-l:#FBE9E7; --inrs-l:#E7F1F9; --opp-l:#FCEFD9;
+    --ok:#2E7D32; --ok-l:#E3F4E4; --nc-l:#FBE3E0; --surv-l:#FCEFD2; --so-l:#ECEFF1;
+    --bg:#f4f6f7; --card:#ffffff; --bord:#d8e0e3; --txt:#1d2b30;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+       background:var(--bg);color:var(--txt);font-size:16px;line-height:1.4;padding-bottom:96px;}
+  header{background:var(--petrole);color:#fff;padding:14px 16px;position:sticky;top:0;z-index:50;
+         box-shadow:0 2px 8px rgba(0,0,0,.18);}
+  header h1{margin:0;font-size:17px;font-weight:700;}
+  header .sub{font-size:12px;opacity:.85;margin-top:2px;}
+  .progress-wrap{margin-top:10px;background:rgba(255,255,255,.25);border-radius:6px;height:8px;overflow:hidden;}
+  .progress-bar{height:100%;width:0;background:var(--orange);transition:width .3s;}
+  .progress-txt{font-size:11px;margin-top:4px;opacity:.9;}
+
+  .wrap{padding:14px;max-width:680px;margin:0 auto;}
+  .panel{background:var(--card);border:1px solid var(--bord);border-radius:12px;padding:14px;margin-bottom:14px;}
+  .panel h2{margin:0 0 10px;font-size:14px;color:var(--petrole);text-transform:uppercase;letter-spacing:.4px;}
+  label.fld{display:block;font-size:12px;font-weight:600;color:#566;margin:8px 0 3px;}
+  input.fld,textarea.fld{width:100%;border:1px solid var(--bord);border-radius:8px;padding:10px;font-size:16px;
+        font-family:inherit;background:#fbfcfc;}
+  input.fld:focus,textarea.fld:focus{outline:2px solid var(--petrole);background:#fff;}
+  .row2{display:flex;gap:10px;}.row2>div{flex:1;}
+
+  .legend{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;}
+  .chip{font-size:11px;font-weight:700;color:#fff;padding:3px 8px;border-radius:20px;}
+  .c-reg{background:var(--reg);}.c-inrs{background:var(--inrs);}.c-opp{background:var(--opp);}
+  .legend small{display:block;font-size:11px;color:#667;margin-top:4px;line-height:1.5;}
+
+  .section-title{background:var(--orange);color:#fff;padding:10px 14px;border-radius:10px;font-weight:700;
+        font-size:15px;margin:18px 0 10px;display:flex;align-items:center;gap:8px;box-shadow:0 1px 4px rgba(0,0,0,.12);}
+  .section-title .n{background:rgba(255,255,255,.25);border-radius:50%;width:26px;height:26px;
+        display:flex;align-items:center;justify-content:center;font-size:13px;flex:0 0 auto;}
+
+  .q{background:var(--card);border:1px solid var(--bord);border-left:6px solid #ccc;border-radius:10px;
+     padding:12px;margin-bottom:11px;}
+  .q.reg{border-left-color:var(--reg);}.q.inrs{border-left-color:var(--inrs);}.q.opp{border-left-color:var(--opp);}
+  .q .tag{display:inline-block;font-size:10px;font-weight:700;color:#fff;padding:2px 8px;border-radius:5px;margin-bottom:6px;}
+  .q.reg .tag{background:var(--reg);}.q.inrs .tag{background:var(--inrs);}.q.opp .tag{background:var(--opp);}
+  .q .question{font-weight:600;font-size:15px;}
+  .q .look{font-size:13px;color:#33586a;font-style:italic;margin-top:5px;background:#f0f5f7;padding:7px 9px;border-radius:7px;}
+  .q .look b{font-style:normal;}
+
+  .opts{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:11px;}
+  .opt{position:relative;}
+  .opt input{position:absolute;opacity:0;width:0;height:0;}
+  .opt label{display:block;text-align:center;padding:11px 4px;border:1.5px solid var(--bord);border-radius:9px;
+        font-size:13px;font-weight:600;color:#445;background:#fbfcfc;cursor:pointer;user-select:none;}
+  .opt.ok input:checked+label{background:var(--ok-l);border-color:var(--ok);color:var(--ok);}
+  .opt.nc input:checked+label{background:var(--nc-l);border-color:var(--reg);color:var(--reg);}
+  .opt.surv input:checked+label{background:var(--surv-l);border-color:var(--opp);color:#b3640f;}
+  .opt.so input:checked+label{background:var(--so-l);border-color:#90a4ae;color:#546e7a;}
+  .obs{margin-top:9px;}
+  .obs textarea{width:100%;min-height:46px;border:1px dashed var(--bord);border-radius:8px;padding:9px;font-size:15px;
+        font-family:inherit;background:#fffdf9;}
+  .obs.show-required textarea{border-color:var(--reg);background:#fff6f5;}
+  .obs-hint{font-size:11px;color:var(--reg);margin-top:3px;display:none;}
+  .obs.show-required .obs-hint{display:block;}
+
+  .actionbar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--bord);
+        padding:10px 14px;display:flex;gap:10px;z-index:60;box-shadow:0 -2px 10px rgba(0,0,0,.08);}
+  .btn{flex:1;border:none;border-radius:10px;padding:14px;font-size:15px;font-weight:700;cursor:pointer;}
+  .btn-send{background:var(--orange);color:#fff;}
+  .btn-send:active{background:#d9740f;}
+  .btn-reset{flex:0 0 auto;background:#eef1f2;color:#566;padding:14px 16px;}
+  .note{font-size:12px;color:#667;background:#fff8ef;border:1px solid #f3d9b8;border-radius:10px;padding:10px 12px;margin-top:4px;}
+  .save-flash{position:fixed;bottom:84px;left:50%;transform:translateX(-50%);background:var(--petrole);color:#fff;
+        padding:8px 16px;border-radius:20px;font-size:13px;opacity:0;transition:opacity .3s;z-index:70;pointer-events:none;}
+  .save-flash.show{opacity:1;}
+</style>
+</head>
+<body>
+<header>
+  <h1>Inspection CSE — Dépôt BTP MAURO</h1>
+  <div class="sub">Grille de constat · durée ≈ 1 h 30 · les préconisations vont dans le compte-rendu</div>
+  <div class="progress-wrap"><div class="progress-bar" id="bar"></div></div>
+  <div class="progress-txt" id="ptxt">0 / 0 points renseignés</div>
+</header>
+
+<div class="wrap">
+
+  <div class="panel">
+    <h2>Identification</h2>
+    <div class="row2">
+      <div><label class="fld">Date</label><input class="fld" id="f_date" type="date"></div>
+      <div><label class="fld">Heure début</label><input class="fld" id="f_heure" type="time"></div>
+    </div>
+    <label class="fld">Site / dépôt</label><input class="fld" id="f_site" placeholder="Adresse ou nom du dépôt">
+    <label class="fld">Élus CSE présents</label><input class="fld" id="f_elus" placeholder="Noms des participants">
+    <label class="fld">Accompagnant (employeur)</label><input class="fld" id="f_acc" placeholder="Nom du représentant employeur">
+  </div>
+
+  <div class="panel">
+    <h2>Comment ça marche</h2>
+    <div class="legend">
+      <span class="chip c-reg">RÉGL.</span><span class="chip c-inrs">INRS</span><span class="chip c-opp">OPPBTP</span>
+      <small><b>RÉGL.</b> = obligation (Code du travail) · <b>INRS</b> / <b>OPPBTP</b> = recommandations.
+      Vous <b>constatez</b> seulement : touchez Conforme / Non conforme / À surveiller / Sans objet, puis notez ce que vous voyez.
+      Tout est <b>enregistré automatiquement</b> sur votre téléphone. À la fin, bouton <b>« Envoyer en Excel »</b>.</small>
+    </div>
+  </div>
+
+  <div id="form"></div>
+
+  <div class="panel">
+    <h2>Envoi</h2>
+    <label class="fld">Destinataire de l'email</label>
+    <input class="fld" id="f_mail" type="email" value="mickael@destination-prevention.fr">
+    <div class="note" id="sendnote">Le bouton génère le fichier Excel et ouvre le partage de votre téléphone : choisissez « Mail » (le fichier est déjà joint). Si le partage n'est pas disponible, le fichier se télécharge et votre messagerie s'ouvre — il suffit alors de joindre le fichier téléchargé.</div>
+  </div>
+</div>
+
+<div class="actionbar">
+  <button class="btn btn-send" id="btnSend">📤 Envoyer en Excel</button>
+  <button class="btn btn-reset" id="btnReset">Effacer</button>
+</div>
+<div class="save-flash" id="flash">Enregistré ✓</div>
+
+<script>
+const DATA = [
+ ["1 · Accès, circulation & extérieurs",[
+   ["REG","Les piétons et les engins/véhicules circulent-ils sur des voies distinctes et matérialisées ?","Entrée et allées entre zones : marquage au sol, cheminement piéton, barrières."],
+   ["REG","Les voies de circulation et passages sont-ils dégagés et en bon état ?","Pas d'encombrement, pas de trous / nids-de-poule, sol stable."],
+   ["REG","L'éclairage des zones de circulation et de stockage est-il suffisant ?","Pensez au travail tôt le matin / en soirée et aux zones couvertes."],
+   ["INRS","Un plan de circulation et une vitesse limitée sont-ils affichés / visibles ?","Panneau à l'entrée : sens de circulation, vitesse, zones piétons."],
+   ["OPP","Les manœuvres d'engins et de camions sont-elles organisées (recul, co-activité) ?","Avertisseur de recul, guidage, séparation des flux pendant les livraisons."]
+ ]],
+ ["2 · Stockage des matériaux",[
+   ["REG","Les matériaux sont-ils stockés de façon stable (pas de risque de chute / effondrement) ?","Piles droites, gerbage raisonnable, rien en surplomb des passages."],
+   ["INRS","La charge admissible est-elle affichée sur les racks, qui sont en bon état et fixés ?","Plaque de charge ; montants non tordus, pieds non enfoncés par un chariot."],
+   ["INRS","Les charges longues / lourdes (banches, tubes, plaques) sont-elles sur des supports adaptés ?","Chevalets, racks cantilever ; plaques calées et non posées libres."],
+   ["OPP","Les allées entre zones de stockage sont-elles assez larges (piétons + engins) ?","Largeur libre, pas de débordement de palettes sur l'allée."],
+   ["OPP","La zone est-elle rangée et propre (pas de stockage sauvage) ?","Chutes évacuées, sol dégagé, déchets triés (démarche 5S)."]
+ ]],
+ ["3 · Produits chimiques / dangereux",[
+   ["REG","Tous les contenants sont-ils étiquetés (pictogrammes lisibles) ?","Bidons / fûts / aérosols ; aucun produit dans une bouteille alimentaire."],
+   ["REG","Les Fiches de Données de Sécurité (FDS) sont-elles disponibles et accessibles ?","Classeur ou accès numérique ; en demander une au hasard."],
+   ["REG","Le local / l'armoire de produits dangereux est-il ventilé et à accès maîtrisé ?","Aération, fermeture ; pas de produits laissés en plein passage."],
+   ["INRS","Des bacs de rétention sont-ils présents sous les liquides dangereux ?","Bac sous fûts / bidons ; pas de coulure au sol."],
+   ["INRS","Les produits incompatibles sont-ils séparés ?","Inflammables ≠ comburants ; acides ≠ bases."],
+   ["OPP","Un kit anti-pollution (absorbants) est-il disponible à proximité ?","Sac / kit absorbant visible près du stockage."]
+ ]],
+ ["4 · Véhicules, engins & énergies",[
+   ["REG","Les engins (chariots, télescopiques…) ont-ils leur vérification périodique (VGP) à jour ?","Rapport ou vignette sur l'engin ; en demander un."],
+   ["REG","Les conducteurs ont-ils une autorisation de conduite (CACES valide) ?","Autorisation délivrée par l'employeur + CACES en cours de validité."],
+   ["REG","Les engins sont-ils en bon état apparent et sécurisés ?","Avertisseur de recul, gyrophare, freins, pneus, fuites ; clés non laissées dessus."],
+   ["INRS","La zone carburant / charge de batteries est-elle sécurisée ?","Ventilée, loin des flammes, extincteur à proximité, rétention sous la cuve."],
+   ["OPP","Les véhicules en stationnement sont-ils calés / immobilisés ?","Frein de parc, cales en pente, fourches au sol pour les chariots à l'arrêt."]
+ ]],
+ ["5 · Atelier, machines & électricité",[
+   ["REG","L'installation électrique a-t-elle son contrôle périodique (rapport annuel) ?","Demander le dernier rapport et la levée des observations."],
+   ["REG","Les armoires électriques sont-elles fermées et les câbles en bon état ?","Pas de fils dénudés, rallonges écrasées, prises cassées."],
+   ["REG","Les machines ont-elles leurs protecteurs et un arrêt d'urgence accessible ?","Carters en place sur disqueuse / scie ; bouton coup-de-poing dégagé."],
+   ["REG","Les EPI sont-ils fournis et réellement portés selon les postes ?","Chaussures S3, gants, lunettes, casque, protections auditives."],
+   ["INRS","Les poussières (bois, béton, sciage) sont-elles captées à la source ?","Aspiration sur la machine ; vigilance silice (béton, pierre)."]
+ ]],
+ ["6 · Incendie & moyens de secours",[
+   ["REG","Les extincteurs sont-ils présents, accessibles et vérifiés (< 1 an) ?","Étiquette de contrôle datée ; non masqués par du stockage."],
+   ["REG","Les issues et dégagements de secours sont-ils libres et signalés ?","Rien devant les sorties ; portes non condamnées ; blocs lumineux visibles."],
+   ["REG","Les consignes incendie et numéros d'urgence sont-ils affichés ?","Affiche « en cas d'incendie », plan, point de rassemblement."],
+   ["OPP","Un permis de feu est-il établi pour les travaux par points chauds ?","Soudure / meulage / découpe : document + extincteur dédié + surveillance."],
+   ["OPP","Le point de rassemblement est-il défini et connu des salariés ?","Demander à un salarié où il va en cas d'évacuation."]
+ ]],
+ ["7 · Premiers secours & locaux sociaux",[
+   ["REG","Une trousse de premiers secours est-elle présente, complète et accessible ?","Contenu non périmé ; emplacement signalé et connu."],
+   ["REG","Y a-t-il des Sauveteurs Secouristes du Travail (SST) sur site ?","Liste / affichage ; au moins un présent aux heures de travail."],
+   ["REG","Vestiaires, sanitaires (WC, lavabos) et eau potable sont-ils suffisants et propres ?","Nombre, propreté, eau chaude, chauffage."],
+   ["REG","Un lieu de restauration correct est-il disponible ?","Point d'eau, moyen de réchauffer ; pas de repas près des produits chimiques."]
+ ]],
+ ["8 · Organisation & documents",[
+   ["REG","Le Document Unique (DUERP) est-il présent, à jour et accessible ?","Mise à jour ≤ 1 an ; demander à le consulter."],
+   ["REG","Les affichages obligatoires sont-ils présents ?","Inspection du travail, médecine du travail, consignes, interdiction de fumer, horaires."],
+   ["REG","Les registres sont-ils accessibles (sécurité, dangers graves & imminents) ?","Demander où ils se trouvent et s'ils sont remplis."],
+   ["REG","Les formations obligatoires sont-elles suivies et tracées ?","Sécurité au poste, risque chimique, habilitation élec., CACES, gestes & postures."],
+   ["INRS","Un plan de prévention existe-t-il pour les entreprises extérieures ?","Livreurs, sous-traitants, intérim : co-activité organisée par écrit."]
+ ]]
+];
+const TAGLABEL={REG:"RÉGLEMENTAIRE",INRS:"INRS",OPP:"OPPBTP"};
+const TAGCLASS={REG:"reg",INRS:"inrs",OPP:"opp"};
+const OPTS=[["Conforme","ok"],["Non conforme","nc"],["À surveiller","surv"],["Sans objet","so"]];
+const STORAGE="inspection_cse_mauro_v1";
+let ITEMS=[]; // flat list {sec,type,question,look,id}
+
+// ---- Build form ----
+const form=document.getElementById("form");
+let idx=0;
+DATA.forEach((sec,si)=>{
+  const st=document.createElement("div");st.className="section-title";
+  st.innerHTML='<span class="n">'+(si+1)+'</span> '+sec[0].split(" · ")[1];
+  form.appendChild(st);
+  sec[1].forEach(it=>{
+    const [type,question,look]=it;
+    const id="q"+idx;
+    ITEMS.push({id,sec:sec[0],type,question,look});
+    const card=document.createElement("div");card.className="q "+TAGCLASS[type];
+    let opt='';
+    OPTS.forEach(o=>{
+      opt+='<div class="opt '+o[1]+'"><input type="radio" name="'+id+'" id="'+id+'_'+o[1]+'" value="'+o[0]+'">'
+          +'<label for="'+id+'_'+o[1]+'">'+o[0]+'</label></div>';
+    });
+    card.innerHTML='<span class="tag">'+TAGLABEL[type]+'</span>'
+      +'<div class="question">'+question+'</div>'
+      +'<div class="look"><b>👁 Où regarder :</b> '+look+'</div>'
+      +'<div class="opts">'+opt+'</div>'
+      +'<div class="obs" id="obs_'+id+'"><textarea placeholder="Observations / ce que vous avez vu (photo conseillée)" data-obs="'+id+'"></textarea>'
+      +'<div class="obs-hint">⚠ Notez ce que vous avez constaté.</div></div>';
+    form.appendChild(card);
+    idx++;
+  });
+});
+
+// ---- State persistence ----
+function save(){
+  const s={fields:{},answers:{},obs:{}};
+  ["f_date","f_heure","f_site","f_elus","f_acc","f_mail"].forEach(k=>s.fields[k]=document.getElementById(k).value);
+  ITEMS.forEach(it=>{
+    const sel=document.querySelector('input[name="'+it.id+'"]:checked');
+    if(sel)s.answers[it.id]=sel.value;
+    const t=document.querySelector('textarea[data-obs="'+it.id+'"]');
+    if(t&&t.value)s.obs[it.id]=t.value;
+  });
+  try{localStorage.setItem(STORAGE,JSON.stringify(s));}catch(e){}
+  flash();updateProgress();
+}
+function load(){
+  let s;try{s=JSON.parse(localStorage.getItem(STORAGE));}catch(e){}
+  if(!s)return;
+  if(s.fields)for(const k in s.fields){const el=document.getElementById(k);if(el&&s.fields[k])el.value=s.fields[k];}
+  if(s.answers)for(const id in s.answers){const r=document.getElementById(id+"_"+({"Conforme":"ok","Non conforme":"nc","À surveiller":"surv","Sans objet":"so"})[s.answers[id]]);if(r)r.checked=true;}
+  if(s.obs)for(const id in s.obs){const t=document.querySelector('textarea[data-obs="'+id+'"]');if(t)t.value=s.obs[id];}
+}
+let flashT;
+function flash(){const f=document.getElementById("flash");f.classList.add("show");clearTimeout(flashT);flashT=setTimeout(()=>f.classList.remove("show"),900);}
+function updateProgress(){
+  let n=0;ITEMS.forEach(it=>{if(document.querySelector('input[name="'+it.id+'"]:checked'))n++;});
+  const pct=Math.round(n/ITEMS.length*100);
+  document.getElementById("bar").style.width=pct+"%";
+  document.getElementById("ptxt").textContent=n+" / "+ITEMS.length+" points renseignés ("+pct+"%)";
+  // highlight obs required for NC / surveiller
+  ITEMS.forEach(it=>{
+    const sel=document.querySelector('input[name="'+it.id+'"]:checked');
+    const obs=document.getElementById("obs_"+it.id);
+    const need=sel&&(sel.value==="Non conforme"||sel.value==="À surveiller");
+    const has=document.querySelector('textarea[data-obs="'+it.id+'"]').value.trim();
+    obs.classList.toggle("show-required",need&&!has);
+  });
+}
+document.addEventListener("change",e=>{if(e.target.matches('input[type="radio"],.fld'))save();});
+document.addEventListener("input",e=>{if(e.target.matches('textarea,.fld'))save();});
+
+document.getElementById("btnReset").addEventListener("click",()=>{
+  if(confirm("Effacer toutes les réponses de cette inspection ?")){localStorage.removeItem(STORAGE);location.reload();}
+});
+
+// ---- Build workbook (stylé, reprend la charte du fichier bureau) ----
+const CLR={petrole:"1C5060",orange:"F5821F",reg:"C0392B",inrs:"1F6FB2",opp:"E07B16",
+  regL:"F8D7D3",inrsL:"D9E7F4",oppL:"FCE3CB",greenL:"D6EFD5",redL:"F6C9C4",oraL:"FCE2C2",greyL:"E2E6E8",band:"E8F2F4",white:"FFFFFF"};
+function bd(c){c=c||"B7C2C7";const s={style:"thin",color:{rgb:c}};return{top:s,bottom:s,left:s,right:s};}
+function st(o){return o;}
+function setRow(ws,r,arr,styler){
+  arr.forEach((v,c)=>{
+    const ref=XLSX.utils.encode_cell({r:r,c:c});
+    ws[ref]={v:v==null?"":v,t:"s"};
+    const s=styler?styler(c):null; if(s)ws[ref].s=s;
+  });
+}
+function typeFill(t){return t==="REG"?CLR.reg:t==="INRS"?CLR.inrs:CLR.opp;}
+function typeTint(t){return t==="REG"?CLR.regL:t==="INRS"?CLR.inrsL:CLR.oppL;}
+function constatFill(v){return v==="Conforme"?CLR.greenL:v==="Non conforme"?CLR.redL:v==="À surveiller"?CLR.oraL:v==="Sans objet"?CLR.greyL:CLR.white;}
+
+function buildWorkbook(){
+  const F=id=>document.getElementById(id).value||"";
+  const wb=XLSX.utils.book_new();
+
+  /* ---------- Feuille GRILLE ---------- */
+  const ws={};
+  const merges=[];
+  let r=0;
+  const titleStyle={fill:{patternType:"solid",fgColor:{rgb:CLR.petrole}},font:{name:"Calibri",bold:true,sz:14,color:{rgb:CLR.white}},alignment:{horizontal:"center",vertical:"center"}};
+  setRow(ws,r,["GRILLE D'INSPECTION CSE — DÉPÔT BTP MAURO","","","","",""],()=>titleStyle);
+  merges.push({s:{r:r,c:0},e:{r:r,c:5}}); r++;
+  const subStyle={fill:{patternType:"solid",fgColor:{rgb:CLR.band}},font:{name:"Calibri",italic:true,sz:9,color:{rgb:"333333"}},alignment:{horizontal:"center"}};
+  setRow(ws,r,["Inspection CSE — document de CONSTAT (les préconisations sont rédigées dans le Compte-rendu)","","","","",""],()=>subStyle);
+  merges.push({s:{r:r,c:0},e:{r:r,c:5}}); r++;
+  r++; // ligne vide
+  // Bloc identification
+  const lbl={font:{name:"Calibri",bold:true,color:{rgb:CLR.petrole}}};
+  const val={font:{name:"Calibri"}};
+  const idRows=[["Date :",F("f_date"),"Heure début :",F("f_heure"),"",""],
+                ["Site / dépôt :",F("f_site"),"","","",""],
+                ["Élus présents :",F("f_elus"),"","","",""],
+                ["Accompagnant (employeur) :",F("f_acc"),"","","",""]];
+  idRows.forEach(rowv=>{setRow(ws,r,rowv,(c)=>{return (c%2===0&&rowv[c])?lbl:val;});r++;});
+  r++;
+  // En-tête tableau
+  const headRow=r;
+  const headStyle={fill:{patternType:"solid",fgColor:{rgb:CLR.petrole}},font:{name:"Calibri",bold:true,sz:10,color:{rgb:CLR.white}},alignment:{horizontal:"center",vertical:"center",wrapText:true},border:bd()};
+  setRow(ws,r,["N°","Type","Point à vérifier (constat)","Où regarder","Constat","Observations relevées"],()=>headStyle);
+  r++;
+
+  const crRows=[]; // pour la 2e feuille
+  let counts={"Conforme":0,"Non conforme":0,"À surveiller":0,"Sans objet":0,"(non renseigné)":0};
+  let n=1;
+  DATA.forEach(sec=>{
+    // bandeau de section
+    const secStyle={fill:{patternType:"solid",fgColor:{rgb:CLR.orange}},font:{name:"Calibri",bold:true,sz:11,color:{rgb:CLR.white}},alignment:{vertical:"center"},border:bd()};
+    setRow(ws,r,[sec[0],"","","","",""],()=>secStyle);
+    merges.push({s:{r:r,c:0},e:{r:r,c:5}}); r++;
+    sec[1].forEach(it=>{
+      const id=ITEMS.find(x=>x.sec===sec[0]&&x.question===it[1]).id;
+      const sel=document.querySelector('input[name="'+id+'"]:checked');
+      const val0=sel?sel.value:"(non renseigné)";
+      counts[val0]=(counts[val0]||0)+1;
+      const obs=document.querySelector('textarea[data-obs="'+id+'"]').value||"";
+      const type=it[0];
+      const rowVals=[n,TAGLABEL[type],it[1],it[2],val0,obs];
+      setRow(ws,r,rowVals,(c)=>{
+        const base={border:bd(),alignment:{wrapText:true,vertical:"top"},font:{name:"Calibri",sz:10}};
+        if(c===0)return {...base,alignment:{horizontal:"center",vertical:"center"}};
+        if(c===1)return {border:bd(),alignment:{horizontal:"center",vertical:"center"},font:{name:"Calibri",bold:true,sz:9,color:{rgb:CLR.white}},fill:{patternType:"solid",fgColor:{rgb:typeFill(type)}}};
+        if(c===2)return {...base,fill:{patternType:"solid",fgColor:{rgb:typeTint(type)}}};
+        if(c===3)return {...base,font:{name:"Calibri",sz:9,italic:true,color:{rgb:"33586A"}}};
+        if(c===4)return {border:bd(),alignment:{horizontal:"center",vertical:"center",wrapText:true},font:{name:"Calibri",bold:(val0==="Non conforme"),sz:10,color:{rgb:val0==="Non conforme"?"8B1A12":"222222"}},fill:{patternType:"solid",fgColor:{rgb:constatFill(val0)}}};
+        return base;
+      });
+      r++;
+      if(val0==="Non conforme"||val0==="À surveiller"){
+        crRows.push([sec[0].split(" · ")[1],type,it[1],val0,obs]);
+      }
+      n++;
+    });
+  });
+  ws["!ref"]=XLSX.utils.encode_range({s:{r:0,c:0},e:{r:r+8,c:5}});
+  ws["!cols"]=[{wch:5},{wch:9},{wch:50},{wch:40},{wch:15},{wch:40}];
+  ws["!merges"]=merges;
+  ws["!rows"]=[];
+  // hauteur en-tête tableau
+  ws["!rows"][headRow]={hpt:26};
+  // print A4
+  ws["!margins"]={left:0.4,right:0.4,top:0.5,bottom:0.5,header:0.2,footer:0.2};
+  ws["!pageSetup"]={orientation:"portrait",scale:0,fitToWidth:1,fitToHeight:0,paperSize:9};
+  XLSX.utils.book_append_sheet(wb,ws,"Grille d'inspection");
+
+  /* ---------- Feuille COMPTE-RENDU ---------- */
+  const cr={};
+  const cm=[];
+  let q=0;
+  setRow(cr,q,["COMPTE-RENDU D'INSPECTION CSE — DÉPÔT BTP MAURO","","","","","",""],()=>titleStyle);
+  cm.push({s:{r:q,c:0},e:{r:q,c:6}}); q++;
+  setRow(cr,q,["Constats à traiter — compléter la préconisation et la priorité","","","","","",""],()=>subStyle);
+  cm.push({s:{r:q,c:0},e:{r:q,c:6}}); q++; q++;
+  // rappel identité
+  [["Date :",F("f_date")],["Site :",F("f_site")],["Élus présents :",F("f_elus")]].forEach(rw=>{
+    setRow(cr,q,[rw[0],rw[1],"","","","",""],(c)=>c===0?lbl:val); q++;
+  });
+  q++;
+  // synthèse
+  setRow(cr,q,["SYNTHÈSE DES CONSTATS","","","","","",""],()=>({fill:{patternType:"solid",fgColor:{rgb:CLR.petrole}},font:{name:"Calibri",bold:true,color:{rgb:CLR.white}}}));
+  cm.push({s:{r:q,c:0},e:{r:q,c:6}}); q++;
+  [["Conformes","Conforme"],["Non conformes (à corriger)","Non conforme"],["À surveiller","À surveiller"],["Sans objet","Sans objet"],["Non renseignés","(non renseigné)"]].forEach(s=>{
+    setRow(cr,q,[s[0],counts[s[1]],"","","","",""],(c)=>{
+      if(c===0)return {fill:{patternType:"solid",fgColor:{rgb:constatFill(s[1])}},font:{name:"Calibri",sz:10},border:bd()};
+      if(c===1)return {alignment:{horizontal:"center"},font:{name:"Calibri",bold:true},fill:{patternType:"solid",fgColor:{rgb:constatFill(s[1])}},border:bd()};
+      return null;
+    }); q++;
+  });
+  q++;
+  setRow(cr,q,["CONSTATS À TRAITER","","","","","",""],()=>({fill:{patternType:"solid",fgColor:{rgb:CLR.orange}},font:{name:"Calibri",bold:true,color:{rgb:CLR.white}}}));
+  cm.push({s:{r:q,c:0},e:{r:q,c:6}}); q++;
+  const crHead={fill:{patternType:"solid",fgColor:{rgb:CLR.petrole}},font:{name:"Calibri",bold:true,sz:9.5,color:{rgb:CLR.white}},alignment:{horizontal:"center",vertical:"center",wrapText:true},border:bd()};
+  setRow(cr,q,["Zone","Type","Point constaté","Constat","Observation relevée","→ Préconisation à rédiger","Priorité (1-2-3)"],()=>crHead); q++;
+  if(crRows.length===0){
+    setRow(cr,q,["Aucun constat « Non conforme » ou « À surveiller » — rien à traiter pour le moment.","","","","","",""],()=>({font:{name:"Calibri",italic:true,color:{rgb:"2E7D32"}}}));
+    cm.push({s:{r:q,c:0},e:{r:q,c:6}}); q++;
+  }else{
+    crRows.forEach(cw=>{
+      const type=cw[1],val0=cw[3];
+      setRow(cr,q,[cw[0],TAGLABEL[type],cw[2],val0,cw[4],"",""],(c)=>{
+        const base={border:bd(),alignment:{wrapText:true,vertical:"top"},font:{name:"Calibri",sz:10}};
+        if(c===1)return {border:bd(),alignment:{horizontal:"center",vertical:"center"},font:{name:"Calibri",bold:true,sz:9,color:{rgb:CLR.white}},fill:{patternType:"solid",fgColor:{rgb:typeFill(type)}}};
+        if(c===3)return {border:bd(),alignment:{horizontal:"center",vertical:"center",wrapText:true},font:{name:"Calibri",bold:true,sz:10},fill:{patternType:"solid",fgColor:{rgb:constatFill(val0)}}};
+        if(c===5)return {border:bd(),fill:{patternType:"solid",fgColor:{rgb:"FFF6EC"}},alignment:{wrapText:true,vertical:"top"}};
+        return base;
+      });
+      q++;
+    });
+  }
+  cr["!ref"]=XLSX.utils.encode_range({s:{r:0,c:0},e:{r:q+2,c:6}});
+  cr["!cols"]=[{wch:24},{wch:10},{wch:46},{wch:14},{wch:40},{wch:44},{wch:12}];
+  cr["!merges"]=cm;
+  cr["!margins"]={left:0.4,right:0.4,top:0.5,bottom:0.5,header:0.2,footer:0.2};
+  cr["!pageSetup"]={orientation:"landscape",scale:0,fitToWidth:1,fitToHeight:0,paperSize:9};
+  XLSX.utils.book_append_sheet(wb,cr,"Compte-rendu");
+  return wb;
+}
+function fileName(){
+  const d=document.getElementById("f_date").value||new Date().toISOString().slice(0,10);
+  const site=(document.getElementById("f_site").value||"depot").replace(/[^a-zA-Z0-9]+/g,"-").slice(0,24);
+  return "Inspection_CSE_Mauro_"+d+"_"+site+".xlsx";
+}
+
+// ---- Send ----
+document.getElementById("btnSend").addEventListener("click",async()=>{
+  if(typeof XLSX==="undefined"){alert("La librairie Excel n'a pas pu se charger (connexion ?). Réessayez avec une connexion internet, le reste de vos réponses est sauvegardé.");return;}
+  const wb=buildWorkbook();
+  const fname=fileName();
+  const wbout=XLSX.write(wb,{bookType:"xlsx",type:"array"});
+  const blob=new Blob([wbout],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+  const mail=document.getElementById("f_mail").value||"";
+  const subject="Inspection CSE dépôt Mauro — "+(document.getElementById("f_date").value||"");
+  const body="Bonjour,\n\nVeuillez trouver ci-joint la grille d'inspection complétée.\n\n(Le fichier Excel est joint à ce message.)\n\nCordialement";
+  const file=new File([blob],fname,{type:blob.type});
+
+  // 1) Partage natif avec fichier (smartphone)
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+    try{
+      await navigator.share({files:[file],title:subject,text:"Inspection CSE dépôt Mauro"});
+      return;
+    }catch(e){ if(e.name==="AbortError")return; }
+  }
+  // 2) Repli (ordinateur de bureau sans partage natif) : téléchargement + ouverture email
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");a.href=url;a.download=fname;document.body.appendChild(a);a.click();
+  setTimeout(()=>{document.body.removeChild(a);URL.revokeObjectURL(url);},1500);
+  alert("Votre appareil ne permet pas de joindre automatiquement le fichier.\n\nLe fichier Excel vient d'être TÉLÉCHARGÉ. Votre messagerie va s'ouvrir : joignez simplement le fichier « "+fname+" » à l'email.");
+  setTimeout(()=>{
+    window.location.href="mailto:"+encodeURIComponent(mail)+"?subject="+encodeURIComponent(subject)+"&body="+encodeURIComponent(body+"\n\n(Pensez à joindre le fichier « "+fname+" » qui vient d'être téléchargé.)");
+  },800);
+});
+
+// init
+(function(){
+  if(!document.getElementById("f_date").value)document.getElementById("f_date").value=new Date().toISOString().slice(0,10);
+  load();updateProgress();
+})();
+</script>
+</body>
+</html>
