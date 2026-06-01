@@ -131,6 +131,7 @@
 const DATA = [
  ["1 · Accès, circulation & extérieurs",[
    ["REG","Les piétons et les engins/véhicules circulent-ils sur des voies distinctes et matérialisées ?","Entrée et allées entre zones : marquage au sol, cheminement piéton, barrières."],
+   ["REG","Le sens de circulation est-il défini et matérialisé (sens unique, flèches au sol, panneaux) ?","Flèches au sol, panneaux sens interdit / giratoire, plan affiché à l'entrée."],
    ["REG","Les voies de circulation et passages sont-ils dégagés et en bon état ?","Pas d'encombrement, pas de trous / nids-de-poule, sol stable."],
    ["REG","L'éclairage des zones de circulation et de stockage est-il suffisant ?","Pensez au travail tôt le matin / en soirée et aux zones couvertes."],
    ["INRS","Un plan de circulation et une vitesse limitée sont-ils affichés / visibles ?","Panneau à l'entrée : sens de circulation, vitesse, zones piétons."],
@@ -151,34 +152,44 @@ const DATA = [
    ["INRS","Les produits incompatibles sont-ils séparés ?","Inflammables ≠ comburants ; acides ≠ bases."],
    ["OPP","Un kit anti-pollution (absorbants) est-il disponible à proximité ?","Sac / kit absorbant visible près du stockage."]
  ]],
- ["4 · Véhicules, engins & énergies",[
+ ["4 · Bouteilles de gaz & zones ATEX",[
+   ["REG","Les bouteilles de gaz (acétylène, oxygène, butane/propane) sont-elles debout, arrimées (chaîne/sangle), robinet capuchonné ?","Bouteilles attachées au mur ou sur râtelier (ne peuvent pas tomber) ; chapeau de protection en place."],
+   ["REG","Le stockage des gaz est-il à l'air libre ou en local très ventilé, à l'écart des issues, sous-sols et sources de chaleur ?","Jamais en sous-sol ni devant une sortie de secours ; aération haute et basse ; loin des points chauds."],
+   ["REG","Les gaz comburants (oxygène) sont-ils séparés des inflammables (acétylène, butane, propane) ?","Distance d'au moins 3 m ou paroi coupe-feu entre l'oxygène et les inflammables."],
+   ["REG","La zone gaz/carburant est-elle signalée et l'interdiction de fumer / de feu affichée ET respectée ?","Pictogrammes gaz, panneaux « Défense de fumer » et « flamme interdite » ; aucun mégot au sol."],
+   ["REG","Si station-service / cuve de carburant présente : la zone ATEX est-elle délimitée, signalée, matériel adapté ?","Marquage zone ATEX, panneaux « Ex », mise à la terre au dépotage, pas de matériel élec. standard à proximité."],
+   ["INRS","Les bouteilles vides sont-elles séparées des pleines et clairement identifiées ?","Emplacement « vides » distinct et signalé pour éviter les confusions."],
+   ["OPP","Les postes oxyacétylène ont-ils des clapets anti-retour et des flexibles en bon état ?","Pare-flammes / anti-retour sur chalumeau et détendeur ; tuyaux non fissurés ni écrasés."]
+ ]],
+ ["5 · Véhicules, engins & énergies",[
    ["REG","Les engins (chariots, télescopiques…) ont-ils leur vérification périodique (VGP) à jour ?","Rapport ou vignette sur l'engin ; en demander un."],
    ["REG","Les conducteurs ont-ils une autorisation de conduite (CACES valide) ?","Autorisation délivrée par l'employeur + CACES en cours de validité."],
    ["REG","Les engins sont-ils en bon état apparent et sécurisés ?","Avertisseur de recul, gyrophare, freins, pneus, fuites ; clés non laissées dessus."],
-   ["INRS","La zone carburant / charge de batteries est-elle sécurisée ?","Ventilée, loin des flammes, extincteur à proximité, rétention sous la cuve."],
+   ["INRS","La zone de charge des batteries est-elle sécurisée ?","Ventilée, loin des flammes, extincteur à proximité, pas de risque d'étincelle."],
    ["OPP","Les véhicules en stationnement sont-ils calés / immobilisés ?","Frein de parc, cales en pente, fourches au sol pour les chariots à l'arrêt."]
  ]],
- ["5 · Atelier, machines & électricité",[
+ ["6 · Atelier, machines, électricité & EPI",[
    ["REG","L'installation électrique a-t-elle son contrôle périodique (rapport annuel) ?","Demander le dernier rapport et la levée des observations."],
    ["REG","Les armoires électriques sont-elles fermées et les câbles en bon état ?","Pas de fils dénudés, rallonges écrasées, prises cassées."],
    ["REG","Les machines ont-elles leurs protecteurs et un arrêt d'urgence accessible ?","Carters en place sur disqueuse / scie ; bouton coup-de-poing dégagé."],
-   ["REG","Les EPI sont-ils fournis et réellement portés selon les postes ?","Chaussures S3, gants, lunettes, casque, protections auditives."],
+   ["REG","Les EPI obligatoires sont-ils définis et affichés par zone (quels EPI, où) ?","Panneaux « EPI obligatoires » à l'entrée des zones ; chaque salarié sait quoi porter."],
+   ["REG","Les EPI sont-ils fournis et réellement PORTÉS aux postes (vérifier sur place) ?","Chaussures S3, gants, lunettes, casque, protections auditives ; regarder ce qui est porté."],
    ["INRS","Les poussières (bois, béton, sciage) sont-elles captées à la source ?","Aspiration sur la machine ; vigilance silice (béton, pierre)."]
  ]],
- ["6 · Incendie & moyens de secours",[
+ ["7 · Incendie & moyens de secours",[
    ["REG","Les extincteurs sont-ils présents, accessibles et vérifiés (< 1 an) ?","Étiquette de contrôle datée ; non masqués par du stockage."],
    ["REG","Les issues et dégagements de secours sont-ils libres et signalés ?","Rien devant les sorties ; portes non condamnées ; blocs lumineux visibles."],
    ["REG","Les consignes incendie et numéros d'urgence sont-ils affichés ?","Affiche « en cas d'incendie », plan, point de rassemblement."],
-   ["OPP","Un permis de feu est-il établi pour les travaux par points chauds ?","Soudure / meulage / découpe : document + extincteur dédié + surveillance."],
-   ["OPP","Le point de rassemblement est-il défini et connu des salariés ?","Demander à un salarié où il va en cas d'évacuation."]
+   ["REG","Une zone / point de rassemblement est-il défini, signalé et connu des salariés ?","Panneau « Point de rassemblement » visible ; demander à un salarié où il va en cas d'évacuation."],
+   ["OPP","Un permis de feu est-il établi pour les travaux par points chauds ?","Soudure / meulage / découpe : document + extincteur dédié + surveillance."]
  ]],
- ["7 · Premiers secours & locaux sociaux",[
+ ["8 · Premiers secours & locaux sociaux",[
    ["REG","Une trousse de premiers secours est-elle présente, complète et accessible ?","Contenu non périmé ; emplacement signalé et connu."],
    ["REG","Y a-t-il des Sauveteurs Secouristes du Travail (SST) sur site ?","Liste / affichage ; au moins un présent aux heures de travail."],
    ["REG","Vestiaires, sanitaires (WC, lavabos) et eau potable sont-ils suffisants et propres ?","Nombre, propreté, eau chaude, chauffage."],
    ["REG","Un lieu de restauration correct est-il disponible ?","Point d'eau, moyen de réchauffer ; pas de repas près des produits chimiques."]
  ]],
- ["8 · Organisation & documents",[
+ ["9 · Organisation & documents",[
    ["REG","Le Document Unique (DUERP) est-il présent, à jour et accessible ?","Mise à jour ≤ 1 an ; demander à le consulter."],
    ["REG","Les affichages obligatoires sont-ils présents ?","Inspection du travail, médecine du travail, consignes, interdiction de fumer, horaires."],
    ["REG","Les registres sont-ils accessibles (sécurité, dangers graves & imminents) ?","Demander où ils se trouvent et s'ils sont remplis."],
@@ -375,6 +386,16 @@ function buildWorkbook(){
       return null;
     }); q++;
   });
+  // Taux de conformité global = Conforme / (Conforme + Non conforme + À surveiller)
+  const evalues=counts["Conforme"]+counts["Non conforme"]+counts["À surveiller"];
+  const taux=evalues>0?Math.round(counts["Conforme"]/evalues*100):null;
+  setRow(cr,q,["TAUX DE CONFORMITÉ GLOBAL",taux===null?"-":(taux+" %"),"","","","",""],(c)=>{
+    if(c===0)return {fill:{patternType:"solid",fgColor:{rgb:CLR.petrole}},font:{name:"Calibri",bold:true,color:{rgb:CLR.white}},border:bd()};
+    if(c===1)return {alignment:{horizontal:"center"},font:{name:"Calibri",bold:true,sz:14,color:{rgb:CLR.petrole}},fill:{patternType:"solid",fgColor:{rgb:"D9E7F4"}},border:bd()};
+    return null;
+  }); q++;
+  setRow(cr,q,["(part des points « Conforme » parmi les points réellement évalués, hors « Sans objet »)","","","","","",""],()=>({font:{name:"Calibri",italic:true,sz:8.5,color:{rgb:"777777"}}}));
+  cm.push({s:{r:q,c:0},e:{r:q,c:6}}); q++;
   q++;
   setRow(cr,q,["CONSTATS À TRAITER","","","","","",""],()=>({fill:{patternType:"solid",fgColor:{rgb:CLR.orange}},font:{name:"Calibri",bold:true,color:{rgb:CLR.white}}}));
   cm.push({s:{r:q,c:0},e:{r:q,c:6}}); q++;
