@@ -70,14 +70,38 @@
 
   .actionbar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--bord);
         padding:10px 14px;display:flex;gap:10px;z-index:60;box-shadow:0 -2px 10px rgba(0,0,0,.08);}
-  .btn{flex:1;border:none;border-radius:10px;padding:14px;font-size:15px;font-weight:700;cursor:pointer;}
+  .btn{flex:1;border:none;border-radius:10px;padding:14px;font-size:14px;font-weight:700;cursor:pointer;}
   .btn-send{background:var(--orange);color:#fff;}
   .btn-send:active{background:#d9740f;}
-  .btn-reset{flex:0 0 auto;background:#eef1f2;color:#566;padding:14px 16px;}
+  .btn-pdf{background:var(--petrole);color:#fff;}
+  .btn-pdf:active{background:#143d49;}
+  .btn-reset{flex:0 0 auto;background:#eef1f2;color:#566;padding:14px 13px;font-size:13px;}
   .note{font-size:12px;color:#667;background:#fff8ef;border:1px solid #f3d9b8;border-radius:10px;padding:10px 12px;margin-top:4px;}
   .save-flash{position:fixed;bottom:84px;left:50%;transform:translateX(-50%);background:var(--petrole);color:#fff;
         padding:8px 16px;border-radius:20px;font-size:13px;opacity:0;transition:opacity .3s;z-index:70;pointer-events:none;}
   .save-flash.show{opacity:1;}
+
+  /* ---- Impression / Export PDF ---- */
+  #printHead{display:none;}
+  @media print{
+    body{background:#fff;padding:0;font-size:11px;}
+    header,.actionbar,.save-flash,.btn,#sendnote,.opt label{box-shadow:none!important;}
+    header{position:static;}
+    .progress-wrap,.progress-txt,.actionbar,.save-flash{display:none!important;}
+    .wrap{max-width:100%;padding:6mm;}
+    .panel,.q{break-inside:avoid;border:1px solid #bbb;box-shadow:none;}
+    .section-title{break-inside:avoid;box-shadow:none;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+    .q .look{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+    /* n'imprimer que l'option cochée, en clair */
+    .opts{grid-template-columns:repeat(4,1fr);gap:3px;}
+    .opt label{padding:5px 2px;font-size:10px;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+    .opt input:not(:checked)+label{opacity:.35;}
+    .obs textarea{min-height:auto;border:1px solid #ccc;background:#fff;}
+    .obs.show-required .obs-hint{display:none;}
+    *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;}
+    #printHead{display:block;text-align:center;margin-bottom:6px;}
+    @page{size:A4 portrait;margin:8mm;}
+  }
 </style>
 </head>
 <body>
@@ -89,6 +113,8 @@
 </header>
 
 <div class="wrap">
+
+  <div id="printHead"><strong style="font-size:14px;color:#1C5060;">Grille d'inspection CSE — Dépôt BTP MAURO</strong><br><span id="printDate" style="font-size:11px;color:#555;"></span></div>
 
   <div class="panel">
     <h2>Identification</h2>
@@ -117,12 +143,13 @@
     <h2>Envoi</h2>
     <label class="fld">Destinataire de l'email</label>
     <input class="fld" id="f_mail" type="email" value="mickael@destination-prevention.fr">
-    <div class="note" id="sendnote">Le bouton génère le fichier Excel et ouvre le partage de votre téléphone : choisissez « Mail » (le fichier est déjà joint). Si le partage n'est pas disponible, le fichier se télécharge et votre messagerie s'ouvre — il suffit alors de joindre le fichier téléchargé.</div>
+    <div class="note" id="sendnote"><b>📤 Excel</b> : génère le fichier Excel et ouvre le partage du téléphone (choisissez « Mail », le fichier est déjà joint). &nbsp; <b>📄 PDF</b> : ouvre l'impression — choisissez « Enregistrer en PDF » pour obtenir une version figée de la grille remplie.</div>
   </div>
 </div>
 
 <div class="actionbar">
-  <button class="btn btn-send" id="btnSend">📤 Envoyer en Excel</button>
+  <button class="btn btn-send" id="btnSend">📤 Excel</button>
+  <button class="btn btn-pdf" id="btnPdf">📄 PDF</button>
   <button class="btn btn-reset" id="btnReset">Effacer</button>
 </div>
 <div class="save-flash" id="flash">Enregistré ✓</div>
@@ -272,6 +299,16 @@ document.addEventListener("input",e=>{if(e.target.matches('textarea,.fld'))save(
 
 document.getElementById("btnReset").addEventListener("click",()=>{
   if(confirm("Effacer toutes les réponses de cette inspection ?")){localStorage.removeItem(STORAGE);location.reload();}
+});
+
+// ---- Export PDF (via l'impression du navigateur -> "Enregistrer en PDF") ----
+document.getElementById("btnPdf").addEventListener("click",()=>{
+  const d=document.getElementById("f_date").value||"";
+  const site=document.getElementById("f_site").value||"";
+  document.getElementById("printDate").textContent=
+    (d?("Date : "+d):"")+(site?("   ·   Site : "+site):"");
+  alert("La fenêtre d'impression va s'ouvrir.\n\nDans la destination, choisissez « Enregistrer en PDF » (ou « PDF ») puis Enregistrer.");
+  setTimeout(()=>window.print(),300);
 });
 
 // ---- Build workbook (stylé, reprend la charte du fichier bureau) ----
